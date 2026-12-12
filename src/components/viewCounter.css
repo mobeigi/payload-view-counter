@@ -1,0 +1,16 @@
+.payload-view-counter__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.payload-view-counter__actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.payload-view-counter__actions .btn {
+  margin: 0;
+  padding-bottom: 0.3125rem;
+}

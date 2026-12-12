@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to verify and package
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MIN_PAYLOAD: '3.83.0'
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} / Payload ${{ matrix.payload }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        payload: [locked]
+        include:
+          - node: 24
+            payload: minimum
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: view_counter_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d view_counter_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/view_counter_test
+      PAYLOAD_SECRET: ci-only-view-counter-secret
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm install --global corepack@0.36.0
+      - run: corepack enable
+      - if: matrix.payload == 'locked'
+        run: yarn install --immutable
+      - name: Install minimum supported Payload
+        if: matrix.payload != 'locked'
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+        run: |
+          yarn up "payload@$MIN_PAYLOAD" "@payloadcms/db-postgres@$MIN_PAYLOAD" \
+            "@payloadcms/next@$MIN_PAYLOAD" "@payloadcms/ui@$MIN_PAYLOAD"
+      - run: yarn lint
+      - run: yarn build
+      - run: yarn test
+      - name: Verify packed package
+        if: matrix.node == 24 && matrix.payload == 'locked'
+        run: |
+          yarn pack --out "$RUNNER_TEMP/payload-view-counter.tgz"
+          bash .github/scripts/check-package.sh "$RUNNER_TEMP/payload-view-counter.tgz"
+          bash .github/scripts/check-package.sh "$RUNNER_TEMP/payload-view-counter.tgz" "$MIN_PAYLOAD"
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == 24 && matrix.payload == 'locked'
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/payload-view-counter.tgz
+          if-no-files-found: error

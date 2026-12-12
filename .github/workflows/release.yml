@@ -1,0 +1,63 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: npm-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-tags: true
+          persist-credentials: false
+      - name: Check first release has been published
+        id: bootstrap
+        run: |
+          if git show-ref --verify --quiet refs/tags/v1.0.0; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: googleapis/release-please-action@v4
+        if: steps.bootstrap.outputs.ready == 'true'
+        id: release
+
+  verify:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.release.outputs.tag }}
+
+  publish:
+    needs: [release, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+      - name: Publish verified package
+        env:
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          package_version=$(tar -xOf payload-view-counter.tgz package/package.json | node -p 'JSON.parse(require("node:fs").readFileSync(0)).version')
+          test "$RELEASE_TAG" = "v$package_version"
+          npm publish ./payload-view-counter.tgz --access public

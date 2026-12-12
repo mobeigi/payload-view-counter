@@ -1,0 +1,123 @@
+{
+  "name": "payload-view-counter",
+  "version": "1.0.0",
+  "description": "Track view counts for Payload CMS collections.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mobeigi/payload-view-counter.git"
+  },
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-cms",
+    "payload-plugin",
+    "view",
+    "views",
+    "view-counter",
+    "page-views",
+    "postgresql",
+    "typescript"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/exports/client.ts",
+      "import": "./src/exports/client.ts",
+      "default": "./src/exports/client.ts"
+    },
+    "./rsc": {
+      "types": "./src/exports/rsc.ts",
+      "import": "./src/exports/rsc.ts",
+      "default": "./src/exports/rsc.ts"
+    }
+  },
+  "main": "./src/index.ts",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "yarn copyfiles && yarn build:types && yarn build:swc",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc --outDir dist --rootDir ./src",
+    "clean": "rimraf {dist,*.tsbuildinfo}",
+    "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
+    "dev": "next dev dev --webpack",
+    "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
+    "generate:importmap": "yarn dev:payload generate:importmap",
+    "generate:types": "yarn dev:payload generate:types",
+    "lint": "eslint src dev test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "crawler-user-agents": "^1.89.0",
+    "croner": "10.0.1",
+    "to-snake-case": "^1.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@payloadcms/db-postgres": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "@swc/cli": "0.6.0",
+    "@swc/core": "^1.15.0",
+    "@types/node": "^26.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "copyfiles": "2.4.1",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.16.0",
+    "graphql": "^16.8.1",
+    "next": "16.5.1",
+    "payload": "3.96.0",
+    "prettier": "^3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rimraf": "3.0.2",
+    "sass": "^1.99.0",
+    "sharp": "0.35.6",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "4.0.18"
+  },
+  "peerDependencies": {
+    "@payloadcms/db-postgres": "^3.83.0",
+    "@payloadcms/ui": "^3.83.0",
+    "next": "^15.0.0 || ^16.0.0",
+    "payload": "^3.83.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": "22.x || 24.x || 26.x"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./client": {
+        "types": "./dist/exports/client.d.ts",
+        "import": "./dist/exports/client.js",
+        "default": "./dist/exports/client.js"
+      },
+      "./rsc": {
+        "types": "./dist/exports/rsc.d.ts",
+        "import": "./dist/exports/rsc.js",
+        "default": "./dist/exports/rsc.js"
+      }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts"
+  }
+}

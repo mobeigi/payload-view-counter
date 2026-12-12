@@ -1,0 +1,6 @@
+[
+  { "label": "Start Payload demo", "command": "yarn dev" },
+  { "label": "Build plugin", "command": "yarn build" },
+  { "label": "Lint plugin", "command": "yarn lint" },
+  { "label": "Run PostgreSQL integration tests", "command": "yarn test" }
+]
