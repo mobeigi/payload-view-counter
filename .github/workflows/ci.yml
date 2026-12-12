@@ -19,7 +19,8 @@ env:
 jobs:
   test:
     name: Node ${{ matrix.node }} / Payload ${{ matrix.payload }}
-    runs-on: ubuntu-latest
+    # The pinned Playwright version supports Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
